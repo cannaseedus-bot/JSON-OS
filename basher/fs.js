@@ -8,6 +8,15 @@ function sha256Hex(buf) {
   return crypto.createHash("sha256").update(buf).digest("hex");
 }
 
+function safeJoin(root, target) {
+  const resolved = path.resolve(root, target);
+  const relative = path.relative(root, resolved);
+  if (relative.startsWith("..") || path.isAbsolute(relative)) {
+    throw new Error(`InvalidRefPath: ${target}`);
+  }
+  return resolved;
+}
+
 function toRef(input) {
   if (input && input.startsWith("file://")) return input;
   const clean = (input || "").replace(/\\/g, "/").replace(/^\.\/+/, "");
@@ -20,9 +29,10 @@ function refToPath(ref) {
   const kind = m[1];
   const rest = m[2];
 
-  if (kind === "workspace") return path.join(ROOT, rest);
-  if (kind === "cache") return path.join(ROOT, ".jsonos", "cache", rest);
-  if (kind === "artifact") return path.join(ROOT, ".jsonos", "artifacts", rest);
+  if (kind === "workspace") return safeJoin(ROOT, rest);
+  if (kind === "cache") return safeJoin(path.join(ROOT, ".jsonos", "cache"), rest);
+  if (kind === "artifact")
+    return safeJoin(path.join(ROOT, ".jsonos", "artifacts"), rest);
   throw new Error(`InvalidRefKind: ${kind}`);
 }
 
