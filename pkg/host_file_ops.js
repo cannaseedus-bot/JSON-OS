@@ -9,15 +9,24 @@ function sha256Hex(buf) {
   return crypto.createHash("sha256").update(buf).digest("hex");
 }
 
+function safeJoin(root, target) {
+  const resolved = path.resolve(root, target);
+  const relative = path.relative(root, resolved);
+  if (relative.startsWith("..") || path.isAbsolute(relative)) {
+    throw new Error(`InvalidRefPath: ${target}`);
+  }
+  return resolved;
+}
+
 function refToPath(ref) {
   const m = ref.match(/^file:\/\/(workspace|cache|artifact)\/(.+)$/);
   if (!m) throw new Error(`InvalidRef: ${ref}`);
   const kind = m[1],
     rest = m[2];
 
-  if (kind === "workspace") return path.join(ROOT, rest);
-  if (kind === "cache") return path.join(ROOT, ".jsonos", "cache", rest);
-  return path.join(ROOT, ".jsonos", "artifacts", rest);
+  if (kind === "workspace") return safeJoin(ROOT, rest);
+  if (kind === "cache") return safeJoin(path.join(ROOT, ".jsonos", "cache"), rest);
+  return safeJoin(path.join(ROOT, ".jsonos", "artifacts"), rest);
 }
 
 function b64uEncode(buf) {
