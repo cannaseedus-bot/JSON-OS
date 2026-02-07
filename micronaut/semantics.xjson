@@ -1,0 +1,14 @@
+{
+  "@type": "kuhul-tsg.schema.v1",
+  "@version": "1.0",
+  "@scope": "micronaut",
+  "@rules": {
+    "cm1_payload": "utf8",
+    "chat_record": "append-only",
+    "stream_record": "append-only"
+  },
+  "@notes": [
+    "Sealed schema for Micronaut SCO/1 semantics.",
+    "No runtime mutation. All inference is projection-only."
+  ]
+}
